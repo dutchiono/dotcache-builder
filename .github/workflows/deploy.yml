@@ -27,19 +27,27 @@ jobs:
         run: npm run ci
 
       - name: Deploy Convex (optional)
-        if: ${{ secrets.CONVEX_DEPLOY_KEY != '' }}
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
           BUILDER_SYNC_SECRET: ${{ secrets.BUILDER_SYNC_SECRET }}
         run: |
           set -e
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "Skipping Convex deploy — CONVEX_DEPLOY_KEY not set"
+            exit 0
+          fi
           npx convex deploy --yes
           if [ -n "$BUILDER_SYNC_SECRET" ]; then
             npx convex env set BUILDER_SYNC_SECRET "$BUILDER_SYNC_SECRET"
           fi
 
       - name: Upload static site
-        if: ${{ secrets.BUILDER_DEPLOY_SSH_KEY != '' }}
+        env:
+          BUILDER_DEPLOY_SSH_KEY: ${{ secrets.BUILDER_DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          BUILDER_DEPLOY_USER: ${{ secrets.BUILDER_DEPLOY_USER }}
+          BUILDER_DEPLOY_PATH: ${{ secrets.BUILDER_DEPLOY_PATH }}
+        if: env.BUILDER_DEPLOY_SSH_KEY != '' && env.DEPLOY_HOST != ''
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -50,7 +58,10 @@ jobs:
           strip_components: 1
 
       - name: Reload nginx path
-        if: ${{ secrets.BUILDER_DEPLOY_SSH_KEY != '' }}
+        env:
+          BUILDER_DEPLOY_SSH_KEY: ${{ secrets.BUILDER_DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        if: env.BUILDER_DEPLOY_SSH_KEY != '' && env.DEPLOY_HOST != ''
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.DEPLOY_HOST }}
