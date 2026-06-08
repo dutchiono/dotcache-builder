@@ -1,0 +1,42 @@
+{
+  "name": "dotcache-builder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated .cache builder — Foundry-style Telegram bot factory (separate from production cache-bar)",
+  "type": "module",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prebuild": "npm run typecheck && npm run test",
+    "docker:build": "docker build -t dotcache-builder .",
+    "docker:run": "docker compose up -d",
+    "docker:logs": "docker compose logs -f",
+    "docker:stop": "docker compose down",
+    "stop": "powershell -ExecutionPolicy Bypass -File scripts/stop-all.ps1",
+    "start:all": "powershell -ExecutionPolicy Bypass -File scripts/start-all.ps1",
+    "ci": "npm run typecheck && npm run test && npm run build",
+    "convex:dev": "npx convex dev",
+    "convex:deploy": "npx convex deploy --yes"
+  },
+  "dependencies": {
+    "@opencode-ai/sdk": "^1.0.0",
+    "convex": "^1.39.1",
+    "dotenv": "^16.4.7",
+    "telegraf": "^4.16.3",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/uuid": "^10.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.1"
+  }
+}

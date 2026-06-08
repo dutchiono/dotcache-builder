@@ -1,0 +1,63 @@
+name: Deploy builder
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: dotcache-builder-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: CI
+        run: npm run ci
+
+      - name: Deploy Convex (optional)
+        if: ${{ secrets.CONVEX_DEPLOY_KEY != '' }}
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          BUILDER_SYNC_SECRET: ${{ secrets.BUILDER_SYNC_SECRET }}
+        run: |
+          set -e
+          npx convex deploy --yes
+          if [ -n "$BUILDER_SYNC_SECRET" ]; then
+            npx convex env set BUILDER_SYNC_SECRET "$BUILDER_SYNC_SECRET"
+          fi
+
+      - name: Upload static site
+        if: ${{ secrets.BUILDER_DEPLOY_SSH_KEY != '' }}
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.BUILDER_DEPLOY_USER }}
+          key: ${{ secrets.BUILDER_DEPLOY_SSH_KEY }}
+          source: "public/*"
+          target: "${{ secrets.BUILDER_DEPLOY_PATH }}/dist"
+          strip_components: 1
+
+      - name: Reload nginx path
+        if: ${{ secrets.BUILDER_DEPLOY_SSH_KEY != '' }}
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.BUILDER_DEPLOY_USER }}
+          key: ${{ secrets.BUILDER_DEPLOY_SSH_KEY }}
+          script: |
+            set -e
+            mkdir -p "${{ secrets.BUILDER_DEPLOY_PATH }}/dist"
+            find "${{ secrets.BUILDER_DEPLOY_PATH }}/dist" -type d -exec chmod 755 {} \;
+            find "${{ secrets.BUILDER_DEPLOY_PATH }}/dist" -type f -exec chmod 644 {} \;

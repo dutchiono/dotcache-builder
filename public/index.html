@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>dotcache builder</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0a0a;
+        --fg: #e8e3d6;
+        --gold: #c4a479;
+        --muted: #8a8578;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+      }
+      main {
+        max-width: 42rem;
+      }
+      h1 {
+        font-size: 1.75rem;
+        margin: 0 0 0.5rem;
+      }
+      .kicker {
+        color: var(--gold);
+        font-size: 0.75rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+      }
+      p {
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      a {
+        color: var(--gold);
+      }
+      code {
+        background: #151515;
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">dotcache · v2 experiment</p>
+      <h1>Builder lane</h1>
+      <p>
+        Foundry-style interactive Telegram bot factory — separate from
+        <a href="https://dotcache.bushleague.xyz">production dotcache</a>.
+        Describe a bot, watch phased progress in chat, get deploy-ready code.
+      </p>
+      <p>
+        Talk to <strong>@dotCache_builder_bot</strong> on Telegram (when running).
+        Ops / shop bots on production are unchanged.
+      </p>
+    </main>
+  </body>
+</html>
